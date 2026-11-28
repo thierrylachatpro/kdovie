@@ -83,135 +83,138 @@ export default function ContributionModal({
     window.location.assign(result.checkoutUrl);
   }
 
+  const inputClass =
+    "w-full rounded-[14px] border-2 border-[#F2DFC9] bg-white px-3.5 py-2.5 text-base text-[#4A3529] outline-none focus:ring-2 focus:ring-jaune";
+
   return (
     <div
       className="fixed inset-0 z-20 flex items-end justify-center bg-[#4A3529]/45 sm:items-center sm:p-6"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[480px] rounded-t-[28px] bg-creme p-6 pb-8 sm:rounded-[32px] sm:p-8.5"
+        className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-creme p-5 sm:rounded-[28px] sm:p-6"
         onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cotisation-titre"
       >
-        <div className="mx-auto mb-4 h-1.25 w-11 rounded-full bg-[#F2DFC9] sm:hidden" />
-        <div>
-          <div className="mb-1.5 flex items-start justify-between gap-4">
-            <h2 className="font-heading text-2xl font-bold text-[#C0512A]">
+        <div className="mx-auto mb-3 h-1.25 w-11 rounded-full bg-[#F2DFC9] sm:hidden" />
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="cotisation-titre" className="font-heading text-xl font-bold text-[#C0512A]">
               Je cotise pour ce cadeau
             </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1 text-[15px] font-semibold text-[#8A7263]"
-            >
-              Fermer
-            </button>
-          </div>
-          <p className="mb-5.5 text-base text-[#7A6354]">
-            {item.title} · {formatPriceCents(item.price_cents)}
-          </p>
-
-          {cagnotteEnValidation && (
-            <p className="mb-4 rounded-2xl bg-[#F5E3C9] px-4 py-3 text-sm text-[#7A5A16]">
-              Cagnotte en validation : votre cotisation est prise en compte normalement, le
-              reversement à l&apos;organisateur est simplement différé le temps que Stripe
-              termine de vérifier son compte.
+            <p className="truncate text-sm text-[#7A6354]">
+              {item.title} · {formatPriceCents(item.price_cents)}
             </p>
-          )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-none p-1 text-sm font-semibold text-[#8A7263]"
+          >
+            Fermer
+          </button>
+        </div>
 
-          <form onSubmit={handleSubmitMontant} className="flex flex-col gap-4.5">
-            <label className="flex flex-col gap-2">
-              <span className="font-heading text-base font-bold text-[#4A3529]">
-                Montant de votre cotisation
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {MONTANTS_SUGGERES.map((value) => (
-                  <button
-                    type="button"
-                    key={value}
-                    onClick={() => setMontant(String(value))}
-                    className={`rounded-full px-4 py-2 text-[15px] font-semibold ${
-                      montant === String(value)
-                        ? "bg-corail text-creme"
-                        : "bg-[#F2DFC9] text-[#5C4436]"
-                    }`}
-                  >
-                    {value} €
-                  </button>
-                ))}
-              </div>
+        {cagnotteEnValidation && (
+          <p className="mb-3 rounded-xl bg-[#F5E3C9] px-3 py-2 text-[13px] leading-snug text-[#7A5A16]">
+            Cagnotte en validation : votre cotisation est bien prise en compte, elle sera
+            versée à l&apos;organisateur une fois son compte vérifié.
+          </p>
+        )}
+
+        <form onSubmit={handleSubmitMontant} className="flex flex-col gap-3">
+          <div>
+            <span className="font-heading mb-1.5 block text-[15px] font-bold text-[#4A3529]">
+              Montant de votre cotisation
+            </span>
+            <div className="flex gap-2">
+              {MONTANTS_SUGGERES.map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  onClick={() => setMontant(String(value))}
+                  className={`flex-none rounded-[14px] px-3 py-2.5 text-[15px] font-semibold ${
+                    montant === String(value)
+                      ? "bg-corail text-creme"
+                      : "bg-[#F2DFC9] text-[#5C4436]"
+                  }`}
+                >
+                  {value} €
+                </button>
+              ))}
               <input
                 type="text"
                 inputMode="decimal"
                 value={montant}
                 onChange={(event: ChangeEvent<HTMLInputElement>) => setMontant(event.target.value)}
-                placeholder="Autre montant, en euros"
-                className={`w-full rounded-[18px] border-2 bg-white px-4.5 py-4 text-[17px] text-[#4A3529] outline-none focus:ring-2 focus:ring-jaune ${
+                placeholder="Autre (€)"
+                aria-label="Autre montant, en euros"
+                className={`min-w-0 flex-1 rounded-[14px] border-2 bg-white px-3 py-2 text-base text-[#4A3529] outline-none focus:ring-2 focus:ring-jaune ${
                   touched && !montantValide ? "border-corail" : "border-[#F2DFC9]"
                 }`}
               />
-              {touched && !montantValide && (
-                <span className="text-sm text-corail-dark">
-                  Indiquez un montant d&apos;au moins 1 €.
-                </span>
-              )}
-            </label>
+            </div>
+            {touched && !montantValide && (
+              <span className="mt-1 block text-[13px] text-corail-dark">
+                Indiquez un montant d&apos;au moins 1 €.
+              </span>
+            )}
+          </div>
 
-            {montantValide && (
-              <div className="rounded-2xl bg-[#F7E7D6] px-4.5 py-4 text-[15px] leading-relaxed text-[#5C4436]">
-                {feeMode === "frais_en_sus" ? (
-                  <>
-                    {formatPriceCents(montantNetCents)} pour le cadeau +{" "}
-                    {formatPriceCents(previewPreleveCents - montantNetCents)} de frais ={" "}
-                    <strong>{formatPriceCents(previewPreleveCents)} prélevés</strong>
-                  </>
-                ) : (
-                  <>
-                    <strong>{formatPriceCents(previewPreleveCents)} prélevés</strong>,
-                    l&apos;organisateur recevra environ{" "}
-                    {formatPriceCents(previewOrganisateurCents)} une fois les frais déduits.
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setDetailsOuverts((current) => !current)}
-                  className="mt-2 block text-sm font-semibold text-corail underline"
-                >
-                  {detailsOuverts ? "Masquer le détail" : "Détails"}
-                </button>
-
+          {montantValide && (
+            <div className="rounded-xl bg-[#F7E7D6] px-3.5 py-2.5 text-[14px] leading-snug text-[#5C4436]">
+              {feeMode === "frais_en_sus" ? (
+                <>
+                  {formatPriceCents(montantNetCents)} + {formatPriceCents(previewPreleveCents - montantNetCents)} de
+                  frais = <strong>{formatPriceCents(previewPreleveCents)} prélevés</strong>
+                </>
+              ) : (
+                <>
+                  <strong>{formatPriceCents(previewPreleveCents)} prélevés</strong>, environ{" "}
+                  {formatPriceCents(previewOrganisateurCents)} pour l&apos;organisateur après frais.
+                </>
+              )}{" "}
+              <button
+                type="button"
+                onClick={() => setDetailsOuverts((current) => !current)}
+                className="text-[13px] font-semibold text-corail underline"
+              >
+                {detailsOuverts ? "Masquer" : "Détails"}
+              </button>
                 {detailsOuverts && (
-                  <table className="mt-3 w-full border-collapse text-sm">
+                  <table className="mt-2 w-full border-collapse text-[13px]">
                     <tbody>
                       {feeMode === "frais_en_sus" ? (
                         <>
                           <tr>
-                            <td className="border-t border-[#F2DFC9] py-1.5">
+                            <td className="border-t border-[#F2DFC9] py-1">
                               Montant cotisé (net pour l&apos;organisateur)
                             </td>
-                            <td className="border-t border-[#F2DFC9] py-1.5 text-right">
+                            <td className="border-t border-[#F2DFC9] py-1 text-right">
                               {formatPriceCents(montantNetCents)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-1.5">+ Frais bancaires (Stripe)</td>
-                            <td className="py-1.5 text-right">
+                            <td className="py-1">+ Frais bancaires (Stripe)</td>
+                            <td className="py-1 text-right">
                               {formatPriceCents(previewFraisStripeCents)}
                             </td>
                           </tr>
                           {previewCommissionKdovieCents > 0 && (
                             <tr>
-                              <td className="py-1.5">+ Frais de traitement Kdovie</td>
-                              <td className="py-1.5 text-right">
+                              <td className="py-1">+ Frais de traitement Kdovie</td>
+                              <td className="py-1 text-right">
                                 {formatPriceCents(previewCommissionKdovieCents)}
                               </td>
                             </tr>
                           )}
                           <tr>
-                            <td className="border-t border-[#F2DFC9] py-1.5 font-semibold">
+                            <td className="border-t border-[#F2DFC9] py-1 font-semibold">
                               = Total prélevé sur votre carte
                             </td>
-                            <td className="border-t border-[#F2DFC9] py-1.5 text-right font-semibold">
+                            <td className="border-t border-[#F2DFC9] py-1 text-right font-semibold">
                               {formatPriceCents(previewPreleveCents)}
                             </td>
                           </tr>
@@ -219,32 +222,32 @@ export default function ContributionModal({
                       ) : (
                         <>
                           <tr>
-                            <td className="border-t border-[#F2DFC9] py-1.5">
+                            <td className="border-t border-[#F2DFC9] py-1">
                               Montant prélevé sur votre carte
                             </td>
-                            <td className="border-t border-[#F2DFC9] py-1.5 text-right">
+                            <td className="border-t border-[#F2DFC9] py-1 text-right">
                               {formatPriceCents(previewPreleveCents)}
                             </td>
                           </tr>
                           <tr>
-                            <td className="py-1.5">− Frais bancaires (Stripe)</td>
-                            <td className="py-1.5 text-right">
+                            <td className="py-1">− Frais bancaires (Stripe)</td>
+                            <td className="py-1 text-right">
                               {formatPriceCents(previewFraisStripeCents)}
                             </td>
                           </tr>
                           {previewCommissionKdovieCents > 0 && (
                             <tr>
-                              <td className="py-1.5">− Frais de traitement Kdovie</td>
-                              <td className="py-1.5 text-right">
+                              <td className="py-1">− Frais de traitement Kdovie</td>
+                              <td className="py-1 text-right">
                                 {formatPriceCents(previewCommissionKdovieCents)}
                               </td>
                             </tr>
                           )}
                           <tr>
-                            <td className="border-t border-[#F2DFC9] py-1.5 font-semibold">
+                            <td className="border-t border-[#F2DFC9] py-1 font-semibold">
                               = Reçu par l&apos;organisateur
                             </td>
-                            <td className="border-t border-[#F2DFC9] py-1.5 text-right font-semibold">
+                            <td className="border-t border-[#F2DFC9] py-1 text-right font-semibold">
                               {formatPriceCents(previewOrganisateurCents)}
                             </td>
                           </tr>
@@ -253,71 +256,67 @@ export default function ContributionModal({
                     </tbody>
                   </table>
                 )}
-              </div>
-            )}
+            </div>
+          )}
 
-            <label className="flex flex-col gap-2">
-              <span className="font-heading text-base font-bold text-[#4A3529]">
-                Prénom et nom{" "}
-                <span className="text-sm font-medium text-[#8A7263]">— facultatif</span>
-              </span>
+          <div>
+            <span className="mb-1 block text-[13px] font-semibold text-[#5C4436]">
+              Vos coordonnées <span className="font-normal text-[#8A7263]">(facultatives)</span>
+            </span>
+            <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 value={nom}
                 onChange={(event: ChangeEvent<HTMLInputElement>) => setNom(event.target.value)}
-                placeholder="Sophie Martin"
-                className="w-full rounded-[18px] border-2 border-[#F2DFC9] bg-white px-4.5 py-4 text-[17px] text-[#4A3529] outline-none focus:ring-2 focus:ring-jaune"
+                placeholder="Prénom et nom"
+                aria-label="Prénom et nom (facultatif)"
+                autoComplete="name"
+                className={inputClass}
               />
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="font-heading text-base font-bold text-[#4A3529]">
-                E-mail{" "}
-                <span className="text-sm font-medium text-[#8A7263]">— facultatif</span>
-              </span>
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="sophie@email.fr"
-                className="w-full rounded-[18px] border-2 border-[#F2DFC9] bg-white px-4.5 py-4 text-[17px] text-[#4A3529] outline-none focus:ring-2 focus:ring-jaune"
+                placeholder="E-mail"
+                aria-label="E-mail (facultatif)"
+                autoComplete="email"
+                className={inputClass}
               />
-            </label>
+            </div>
+          </div>
 
-            <label className="flex gap-3 rounded-2xl border-2 border-[#F2DFC9] bg-white p-3.5 text-[14px] leading-relaxed text-[#5C4436]">
-              <input
-                type="checkbox"
-                checked={retractationRenoncee}
-                onChange={(event) => setRetractationRenoncee(event.target.checked)}
-                className="mt-0.5 h-5 w-5 flex-none accent-corail"
-              />
-              <span>
-                Je demande que ma cotisation soit exécutée immédiatement et je reconnais
-                qu&apos;en la validant, je renonce à mon droit de rétractation de 14 jours
-                applicable aux achats à distance.
-              </span>
-            </label>
-            {touched && !retractationRenoncee && (
-              <span className="text-sm text-corail-dark">
-                Vous devez cocher cette case pour pouvoir cotiser.
-              </span>
-            )}
-
-            {erreur && <p className="text-sm text-corail-dark">{erreur}</p>}
-
-            <button
-              type="submit"
-              disabled={isPending}
-              className="font-heading w-full rounded-2xl bg-corail py-4.5 text-lg font-bold text-creme disabled:opacity-60"
-            >
-              {isPending ? "Redirection vers le paiement…" : "Continuer vers le paiement"}
-            </button>
-            <span className="text-center text-sm text-[#8A7263]">
-              Vous serez redirigé vers la page de paiement sécurisée de Stripe — votre numéro de
-              carte n&apos;est jamais saisi sur Kdovie.
+          <label className="flex gap-2.5 text-[12.5px] leading-snug text-[#5C4436]">
+            <input
+              type="checkbox"
+              checked={retractationRenoncee}
+              onChange={(event) => setRetractationRenoncee(event.target.checked)}
+              className="mt-0.5 h-4.5 w-4.5 flex-none accent-corail"
+            />
+            <span>
+              Je demande que ma cotisation soit exécutée immédiatement et je reconnais
+              qu&apos;en la validant, je renonce à mon droit de rétractation de 14 jours
+              applicable aux achats à distance.
             </span>
-          </form>
-        </div>
+          </label>
+          {touched && !retractationRenoncee && (
+            <span className="-mt-1.5 text-[13px] text-corail-dark">
+              Vous devez cocher cette case pour pouvoir cotiser.
+            </span>
+          )}
+
+          {erreur && <p className="text-[13px] text-corail-dark">{erreur}</p>}
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="font-heading w-full rounded-2xl bg-corail py-3.5 text-base font-bold text-creme disabled:opacity-60"
+          >
+            {isPending ? "Redirection vers le paiement…" : "Continuer vers le paiement"}
+          </button>
+          <span className="-mt-1 text-center text-[12px] text-[#8A7263]">
+            🔒 Paiement sécurisé sur Stripe : votre carte n&apos;est jamais saisie sur Kdovie.
+          </span>
+        </form>
       </div>
     </div>
   );

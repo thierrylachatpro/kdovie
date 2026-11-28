@@ -500,6 +500,13 @@ Décision de l'utilisateur, en marge de "Pages légales" ci-dessus (qui laissait
 - **Droit de rétractation : tranché le 6 septembre 2026, voir section dédiée "Droit de rétractation : renonciation expresse à la cotisation" plus bas** — ce n'est plus un point ouvert. La politique de remboursement, elle, était déjà actée ailleurs dans ce fichier ("pas de remboursement, pas de plafond", voir "Règle de gestion : réservation vs cotisation par article" en tête de fichier) et peut être reprise telle quelle dans les CGV.
 - **Ne remplace pas la décision de fond sur l'objet social/RC Pro** (voir "Pages légales" et la checklist de mise en production) : ce sont des sujets distincts, cette section ne concerne que le contenu de `/cgv` et le point spécifique du médiateur.
 
+**Fenêtre de cotisation compactée (28 novembre 2026)** : `ContributionModal` trop haute (1 217 px sur
+un écran de 375×667, boutons hors d'atteinte). Montants suggérés et « Autre » sur une seule ligne,
+coordonnées facultatives côte à côte, résumé des frais sur une ligne (« Détails » conservé), textes
+resserrés, `max-h-[92dvh]` + défilement interne en filet de sécurité. Rien de retiré : case de
+renonciation au droit de rétractation (texte légal inchangé), détail des frais et mention Stripe
+restent. Mesuré : 614 px sur 375×667, 568 px sur 1280×720.
+
 ## Droit de rétractation : renonciation expresse à la cotisation (6 septembre 2026)
 
 Dernier point ouvert pour un texte de CGV complet (voir section CGV ci-dessus). Décision de l'utilisateur : **option retenue = renonciation expresse**, pas la formulation "zone grise" plus légère envisagée en alternative — nécessite un vrai développement, pas seulement un texte.
