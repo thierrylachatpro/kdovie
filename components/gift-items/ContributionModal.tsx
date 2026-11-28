@@ -1,5 +1,6 @@
 "use client";
 
+import { PoigneeFeuille, useFeuilleGlissable } from "@/components/ui/useFeuilleGlissable";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { formatPriceCents } from "@/lib/gift-item";
 import {
@@ -40,6 +41,7 @@ export default function ContributionModal({
   const [erreur, setErreur] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [detailsOuverts, setDetailsOuverts] = useState(false);
+  const { feuilleStyle, poigneeProps } = useFeuilleGlissable(onClose);
 
   const montantValue = parseFloat(montant.replace(",", "."));
   const montantNetCents = Number.isFinite(montantValue) ? Math.round(montantValue * 100) : 0;
@@ -92,13 +94,14 @@ export default function ContributionModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-creme p-5 sm:rounded-[28px] sm:p-6"
+        className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-creme p-5 sm:rounded-[28px] sm:p-6"
+        style={feuilleStyle}
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cotisation-titre"
       >
-        <div className="mx-auto mb-3 h-1.25 w-11 rounded-full bg-[#F2DFC9] sm:hidden" />
+        <PoigneeFeuille {...poigneeProps} />
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="cotisation-titre" className="font-heading text-xl font-bold text-[#C0512A]">

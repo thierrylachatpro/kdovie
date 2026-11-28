@@ -1,5 +1,6 @@
 "use client";
 
+import { PoigneeFeuille, useFeuilleGlissable } from "@/components/ui/useFeuilleGlissable";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatPriceCents } from "@/lib/gift-item";
@@ -572,6 +573,7 @@ function ReservationModal({
   const [email, setEmail] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const { feuilleStyle, poigneeProps } = useFeuilleGlissable(onClose);
 
   function handleNomChange(event: ChangeEvent<HTMLInputElement>) {
     setNom(event.target.value);
@@ -599,10 +601,11 @@ function ReservationModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[480px] rounded-t-[28px] bg-creme p-6 pb-8 sm:rounded-[32px] sm:p-8.5"
+        className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-creme p-6 pb-8 sm:rounded-[32px] sm:p-8.5"
+        style={feuilleStyle}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-4 h-1.25 w-11 rounded-full bg-[#F2DFC9] sm:hidden" />
+        <PoigneeFeuille {...poigneeProps} />
         {!done ? (
           <div>
             <div className="mb-1.5 flex items-start justify-between gap-4">

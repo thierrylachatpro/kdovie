@@ -507,6 +507,13 @@ resserrés, `max-h-[92dvh]` + défilement interne en filet de sécurité. Rien d
 renonciation au droit de rétractation (texte légal inchangé), détail des frais et mention Stripe
 restent. Mesuré : 614 px sur 375×667, 568 px sur 1280×720.
 
+**Poignée des fenêtres mobiles fonctionnelle (28 novembre 2026)** : la barre en haut des fenêtres
+« feuille » (réservation, cotisation, virement) n'était qu'un dessin, et glisser dessus faisait
+défiler la page derrière. `components/ui/useFeuilleGlissable.tsx` (`useFeuilleGlissable` +
+`PoigneeFeuille`) : glisser la poignée vers le bas ferme la fenêtre (> 90 px ou geste rapide), sinon
+retour en place ; défilement de la page bloqué tant que la fenêtre est ouverte (`body` en
+`overflow: hidden`), `overscroll-contain` sur la feuille. Poignée masquée sur ordinateur.
+
 ## Droit de rétractation : renonciation expresse à la cotisation (6 septembre 2026)
 
 Dernier point ouvert pour un texte de CGV complet (voir section CGV ci-dessus). Décision de l'utilisateur : **option retenue = renonciation expresse**, pas la formulation "zone grise" plus légère envisagée en alternative — nécessite un vrai développement, pas seulement un texte.

@@ -1,5 +1,6 @@
 "use client";
 
+import { PoigneeFeuille, useFeuilleGlissable } from "@/components/ui/useFeuilleGlissable";
 import { formatPriceCents } from "@/lib/gift-item";
 import KdovieSpinner from "@/components/ui/KdovieSpinner";
 
@@ -26,6 +27,9 @@ export default function ReversementModal({
   onClose: () => void;
 }) {
   const resteIndisponibleCents = montantRestantCents - montantAVirerCents;
+  const { feuilleStyle, poigneeProps } = useFeuilleGlissable(() => {
+    if (!isPending) onClose();
+  });
 
   return (
     <div
@@ -35,10 +39,11 @@ export default function ReversementModal({
       }}
     >
       <div
-        className="w-full max-w-[460px] rounded-t-[28px] bg-creme p-6 pb-8 sm:rounded-[32px] sm:p-8"
+        className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-creme p-6 pb-8 sm:rounded-[32px] sm:p-8"
+        style={feuilleStyle}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-4 h-1.25 w-11 rounded-full bg-[#F2DFC9] sm:hidden" />
+        <PoigneeFeuille {...poigneeProps} />
 
         {successMessage ? (
           <>
