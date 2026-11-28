@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { eventTypeIcon, eventTypeLabel } from "@/lib/event-types";
+import { eventTypeIcon } from "@/lib/event-types";
+import { prenomAffiche } from "@/lib/prenom";
 import { pageMetadata } from "@/lib/seo";
 import PageLegale from "@/components/layout/PageLegale";
 import RechercheVilleParNom from "@/components/ui/RechercheVilleParNom";
@@ -30,6 +31,14 @@ export async function generateMetadata({
 // La ville est facultative (26 novembre 2026) ; garde-fou anti-annuaire :
 // au moins 3 caractères cherchés (vérifié aussi dans search_organizers).
 // Recherche insensible aux accents et à la casse (migration 0029).
+// « Organisée par Dorine Hazard (Grenoble) » : nom et ville seulement s'ils
+// sont renseignés.
+function organisePar(prenom: string | null, nom: string | null, ville: string | null) {
+  const qui = [prenomAffiche(prenom), nom?.trim() || null].filter(Boolean).join(" ");
+  if (!qui) return null;
+  return `Organisée par ${qui}${ville?.trim() ? ` (${ville.trim()})` : ""}`;
+}
+
 export default async function RecherchePage({ searchParams }: PageProps<"/recherche">) {
   const params = await searchParams;
   const qParam = params.q;
@@ -118,8 +127,7 @@ export default async function RecherchePage({ searchParams }: PageProps<"/recher
                     {resultat.event_name}
                   </div>
                   <div className="text-sm text-[#8A7263]">
-                    {[resultat.first_name, resultat.last_name].filter(Boolean).join(" ")}
-                    {resultat.event_type && ` · ${eventTypeLabel(resultat.event_type)}`}
+                    {organisePar(resultat.first_name, resultat.last_name, resultat.city ?? null)}
                   </div>
                 </div>
               </Link>

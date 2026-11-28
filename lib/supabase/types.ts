@@ -448,6 +448,7 @@ export type Database = {
           event_type: string | null
           first_name: string | null
           last_name: string | null
+          city?: string | null
         }[]
       }
       get_list_organizer_first_name: {

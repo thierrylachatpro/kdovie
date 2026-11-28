@@ -1775,6 +1775,13 @@ remplace la règle du 25 août (« deux champs requis ensemble ») et celle du 1
 obligatoire). Testé en anonyme : « noel » trouve « Noël », « oceane » trouve « Liste Noël Océane »,
 « th » ne renvoie rien. Pas appliquée sur dev (base en pause).
 
+**Résultats de recherche : « Organisée par Prénom Nom (Ville) » (28 novembre 2026, décision
+utilisateur)** : remplace « Prénom Nom · Type » sous le nom de chaque liste trouvée sur `/recherche`
+(le type reste visible par l'icône). Nom et ville seulement s'ils sont renseignés, prénom passé par
+`prenomAffiche`. Migration `0032_search_organizers_city.sql` : `search_organizers` renvoie aussi
+`city` (drop + recréation, type de retour modifié ; logique de recherche de 0029 inchangée). Le code
+tolère l'absence de la colonne (ville simplement non affichée).
+
 ## Fiabilisation du scraping multi-marchands (25 août 2026)
 
 Retour d'usage de l'utilisateur : la récupération automatique des infos d'article (tâche #16, voir
