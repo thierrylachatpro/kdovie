@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { eventTypeIcon, eventTypeLabel } from "@/lib/event-types";
 import ListePubliqueClient from "@/components/gift-items/ListePubliqueClient";
 import type { FeeMode } from "@/lib/fee-calculation";
@@ -113,9 +114,11 @@ export default async function ListePubliquePage({
   );
   const organizerPseudo = prenomAffiche(organizerFirstName);
 
-  // Colonne payouts_enabled ouverte à anon (migration 0010) uniquement,
-  // stripe_account_id/organizer_id restent privés — voir CLAUDE.md > tâche #18.
-  const { data: stripeAccount } = await supabase
+  // Lu avec le client service_role, côté serveur uniquement, et seulement la
+  // colonne payouts_enabled : avec les droits du visiteur, un visiteur
+  // connecté qui n'est pas l'organisateur ne voyait aucune ligne (RLS
+  // « own ») et la page affichait à tort « Cagnotte bientôt disponible ».
+  const { data: stripeAccount } = await createAdminClient()
     .from("organizer_stripe_accounts")
     .select("payouts_enabled")
     .eq("organizer_id", event.organizer_id)

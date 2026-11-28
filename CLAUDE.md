@@ -831,6 +831,15 @@ déclencheur affiné du 20 août (listes ouvertes seulement, `auto` seulement un
 Une seule fenêtre à la fois : la cagnotte passe avant la recherche publique. La pastille jaune
 « Publier mes listes » reste.
 
+**Bug « Cagnotte bientôt disponible » pour un visiteur connecté (28 novembre 2026)** :
+`/liste/[slug]` lisait `organizer_stripe_accounts.payouts_enabled` avec les droits du visiteur. Un
+visiteur **connecté** qui n'est pas l'organisateur ne voyait aucune ligne (policy `select_own` réservée
+au propriétaire, policy publique réservée à `anon`) : statut « aucun », « Je cotise » masqué. Corrigé
+en lisant cette colonne avec `createAdminClient()` côté serveur. Découvert au passage : la restriction
+de colonne de la migration 0010 n'a jamais pris effet (grant de table par défaut à `anon` jamais
+retiré), `stripe_account_id` de tous les organisateurs était lisible en anonyme. Migration
+`0031_organizer_stripe_accounts_no_anon.sql` (retire la policy publique et tout accès `anon`).
+
 ## Onboarding Stripe Connect embarqué, sans quitter Kdovie (20 août 2026)
 
 Demande explicite de l'utilisateur, motivée par une crainte réelle : aujourd'hui `startStripeOnboarding`
