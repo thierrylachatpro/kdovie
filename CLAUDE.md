@@ -164,6 +164,12 @@ Décision tranchée : le pseudo de l'organisateur (`profiles.display_name`) doit
 - Si `display_name` est vide (pseudo jamais renseigné), ne rien afficher plutôt qu'un fallback du type début d'email — cette info n'a pas à fuiter côté invité (contrairement au dashboard organisateur où ce fallback reste légitime).
 - À câbler dans `/liste/[slug]` : jointure ou requête complémentaire vers `profiles` pour l'organisateur de l'événement.
 
+**« Organisée par {prénom} » au lieu de « La liste de {prénom} » (28 novembre 2026, décision
+utilisateur)** : convient aussi aux listes préparées pour quelqu'un d'autre (enfant, couple). Appliqué
+sur `/liste/[slug]` (desktop et ligne meta mobile), le titre/description de la page et l'image de
+partage (`opengraph-image`). Le prénom passe par `prenomAffiche` (`lib/prenom.ts`) : espaces retirés,
+première lettre en majuscule.
+
 ## Routes (décisions prises au fil du développement, à ne pas redécider)
 
 - `/compte` : dashboard organisateur, liste ses événements

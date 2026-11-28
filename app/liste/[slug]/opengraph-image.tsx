@@ -1,3 +1,4 @@
+import { prenomAffiche } from "@/lib/prenom";
 import { ImageResponse } from "next/og";
 
 // Aperçu de partage d'une liste (WhatsApp, Messenger, Facebook…) — c'est le
@@ -54,7 +55,7 @@ async function chargerInfosListe(
     let prenom: string | null = null;
     if (prenomRes.ok) {
       const data = await prenomRes.json();
-      prenom = typeof data === "string" ? data.trim() || null : null;
+      prenom = prenomAffiche(data);
     }
 
     return { nomListe, prenom };
@@ -125,7 +126,7 @@ export default async function Image({
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {prenom ? (
             <div style={{ fontSize: "30px", fontWeight: 600, color: "#E8734A" }}>
-              {`La liste de ${prenom}`}
+              {`Organisée par ${prenom}`}
             </div>
           ) : null}
           <div

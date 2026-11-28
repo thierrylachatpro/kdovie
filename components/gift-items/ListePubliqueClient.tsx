@@ -136,10 +136,10 @@ export default function ListePubliqueClient({
   const contributionItem = items.find((item) => item.id === contributionItemId) ?? null;
 
   // Mobile uniquement (voir mockup "Liste publique mobile v2") : ligne meta
-  // à plat plutôt que la ligne "La liste de X" séparée du desktop —
+  // à plat plutôt que la ligne "Organisée par X" séparée du desktop —
   // aucune fuite si organizerPseudo est vide, même règle que partout
   // ailleurs.
-  const metaTextMobile = [metaText, organizerPseudo ? `liste de ${organizerPseudo}` : null]
+  const metaTextMobile = [metaText, organizerPseudo ? `organisée par ${organizerPseudo}` : null]
     .filter(Boolean)
     .join(" · ");
   // eventTypeIcon(null) retombe sur 🎁, jamais utilisé par un vrai type
@@ -191,7 +191,7 @@ export default function ListePubliqueClient({
             </h1>
             {organizerPseudo && (
               <p className="text-[15px] font-semibold text-corail">
-                La liste de {organizerPseudo}
+                Organisée par {organizerPseudo}
               </p>
             )}
             <div className="text-[17px] text-[#7A6354]">{metaText}</div>

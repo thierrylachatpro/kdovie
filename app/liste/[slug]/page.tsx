@@ -1,3 +1,4 @@
+import { prenomAffiche } from "@/lib/prenom";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,11 +39,11 @@ export async function generateMetadata({
   const { data: prenomBrut } = await supabase.rpc("get_list_organizer_first_name", {
     p_slug: slug,
   });
-  const prenom = typeof prenomBrut === "string" ? prenomBrut.trim() || null : null;
+  const prenom = prenomAffiche(prenomBrut);
 
-  const title = prenom ? `${event.name} — la liste de ${prenom}` : event.name;
+  const title = prenom ? `${event.name} — organisée par ${prenom}` : event.name;
   const description = prenom
-    ? `Découvrez la liste de cadeaux de ${prenom} sur Kdovie. Réservez un cadeau ou participez à une cagnotte commune, sans créer de compte.`
+    ? `Découvrez cette liste de cadeaux organisée par ${prenom} sur Kdovie. Réservez un cadeau ou participez à une cagnotte commune, sans créer de compte.`
     : "Découvrez cette liste de cadeaux sur Kdovie. Réservez un cadeau ou participez à une cagnotte commune, sans créer de compte.";
 
   return {
@@ -110,8 +111,7 @@ export default async function ListePubliquePage({
     "get_list_organizer_first_name",
     { p_slug: slug },
   );
-  const organizerPseudo =
-    typeof organizerFirstName === "string" ? organizerFirstName.trim() || null : null;
+  const organizerPseudo = prenomAffiche(organizerFirstName);
 
   // Colonne payouts_enabled ouverte à anon (migration 0010) uniquement,
   // stripe_account_id/organizer_id restent privés — voir CLAUDE.md > tâche #18.
@@ -240,7 +240,7 @@ export default async function ListePubliquePage({
                   </h1>
                   {organizerPseudo && (
                     <p className="text-[15px] font-semibold text-corail">
-                      La liste de {organizerPseudo}
+                      Organisée par {organizerPseudo}
                     </p>
                   )}
                   <div className="text-[17px] text-[#7A6354]">{metaParts.join(" · ")}</div>
