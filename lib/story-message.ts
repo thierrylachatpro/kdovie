@@ -55,6 +55,12 @@ const MESSAGES_LIEN: Record<string, string> = {
 
 const MESSAGE_LIEN_PAR_DEFAUT = "Envie de me faire plaisir ? Voici ma liste de cadeaux :";
 
+// Message seul, sans le lien : pour navigator.share({ text, url }), où le lien
+// part dans `url` (sinon iMessage et WhatsApp l'affichent deux fois).
+export function messageSansLien(type: string | null): string {
+  return (type && MESSAGES_LIEN[type]) || MESSAGE_LIEN_PAR_DEFAUT;
+}
+
 export function messageLien(type: string | null, lien: string): string {
-  return `${(type && MESSAGES_LIEN[type]) || MESSAGE_LIEN_PAR_DEFAUT} ${lien}`;
+  return `${messageSansLien(type)} ${lien}`;
 }

@@ -3675,6 +3675,33 @@ Voici ma liste : kdovie.com/kdo/… »). Sans menu de partage (ordinateur) : mes
 Le bouton story devient **« Partager en story »** (bordure jaune, fond blanc), image seule, inchangé
 sinon.
 
+## Refonte du bloc « Partager la liste » (28 novembre 2026)
+
+Brief utilisateur (vide au centre sur PC, aides qui cassaient l'alignement, « Fermer la liste »
+mélangé au partage, bloc trop long sur mobile). `components/evenements/VisibiliteListe.tsx` :
+
+- **Retirés de l'affichage** : QR code, URL et « Copier le lien » (logique `qrUrl`/`handleCopy`
+  conservée, marquée pour un retour ultérieur). **Exception** : tant que la liste n'a jamais été
+  ouverte, la ligne `kdovie.com/kdo/… · Modifier` reste (seul accès à la personnalisation du lien
+  court).
+- **« Fermer la liste » → « Rendre la liste privée »** (cadenas, bordure sauge, même action
+  `updateEventStatus`, pas de confirmation, il n'y en avait pas). État privé : titre « Liste privée :
+  vous seul la voyez », bouton « Partager à nouveau la liste » si la liste a déjà été ouverte
+  (`first_opened_at`), sinon « Ouvrir ma liste aux invités ». Les cartes de partage sont masquées
+  quand la liste est privée.
+- **PC (`lg`)** : statut (`h2`) + bouton de visibilité compact en haut, puis 3 cartes égales (Inviter
+  par e-mail / Envoyer le lien / Partager en story) avec leur aide dans la carte. **Mobile** : textes
+  courts, « Envoyer le lien » jaune pleine largeur, tuiles Inviter + Story, filet puis « Rendre la
+  liste privée » pleine largeur.
+- **Couleurs** (contraste ≥ 4,5:1) en tokens du thème (`app/globals.css`) : `orange-fonce` `#B34A25`
+  (+ `-survol`), `jaune-texte`, `brun-doux` `#6B5446`, `sauge-fond`/`-bordure`/`-survol`/`-filet`.
+  Focus visible : anneau jaune.
+- **« Envoyer le lien »** : `navigator.share({ title, text, url })` avec le message **sans** le lien
+  (`messageSansLien`, `lib/story-message.ts`) et le lien dans `url`. Sans menu de partage ou en cas
+  d'échec hors annulation : **le lien** est copié (« Lien copié : … »), et non plus le message entier.
+- Inchangés : textes « Brouillon »/« Liste ouverte » du tableau de bord, « momentanément fermée » côté
+  invité, fenêtre de rappel brouillon (« Publier ma liste »).
+
 ## Fenêtre de rappel « liste encore en brouillon »
 
 Décision utilisateur du 15 novembre 2026, à développer. Constat : beaucoup de listes restent en `brouillon`, les organisateurs ne semblent pas voir qu'il faut les ouvrir aux invités.

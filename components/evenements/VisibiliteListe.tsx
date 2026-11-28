@@ -21,7 +21,7 @@ import {
   normalizeAlias,
   normalizeAliasSaisie,
 } from "@/lib/short-alias";
-import { messageLien } from "@/lib/story-message";
+import { messageSansLien } from "@/lib/story-message";
 
 // Invitation par email : masquée puis réactivée le 15 novembre 2026 (décision
 // utilisateur) sous le nom « Envoyer une invitation », car la fenêtre de
@@ -57,6 +57,27 @@ function estEmailValide(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
+// Cadenas du bouton « Rendre la liste privée » (décoratif).
+function IconeCadenas() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
+// Flèche de partage du bouton mobile « Envoyer le lien » (décoratif).
+function IconePartage() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 15V3" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+    </svg>
+  );
+}
+
 export default function VisibiliteListe({
   eventId,
   slug,
@@ -88,6 +109,9 @@ export default function VisibiliteListe({
     setPrevStatus(status);
     setValue(status);
   }
+  // Copie du lien et QR code : retirés de l'affichage le 28 novembre 2026,
+  // logique conservée pour un retour ultérieur.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [copie, setCopie] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -126,10 +150,15 @@ export default function VisibiliteListe({
   const [aliasSaving, startAliasSaving] = useTransition();
 
   const shared = value === "ouverte";
+  // Déjà ouverte au moins une fois (en base, ou pendant cette visite) :
+  // « Partager à nouveau la liste » plutôt que « Ouvrir ma liste aux invités ».
+  const [ouverteCetteVisite, setOuverteCetteVisite] = useState(false);
+  const dejaOuverte = aliasVerrouille || ouverteCetteVisite;
   // Ouvrir la liste verrouille le lien (trigger en base) : on le considère
   // verrouillé dès l'ouverture côté interface, sans attendre la revalidation.
   const aliasModifiable = !aliasVerrouille && !shared;
   const lienAffiche = lienPublic.replace(/^https?:\/\//, "");
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=264x264&margin=8&color=4A3529&bgcolor=FFF8F0&data=${encodeURIComponent(lienPublic)}`;
 
   function changerStatut(next: EventStatus, onSuccess?: () => void) {
@@ -143,6 +172,7 @@ export default function VisibiliteListe({
         setErreur(result.error);
         return;
       }
+      if (next === "ouverte") setOuverteCetteVisite(true);
       onSuccess?.();
     });
   }
@@ -256,29 +286,26 @@ export default function VisibiliteListe({
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
 
-  // « Envoyer le lien » : menu de partage du téléphone avec un message déjà
-  // rédigé (SMS, WhatsApp, Messenger, mail…), sans image — l'aperçu de la
-  // liste vient tout seul de l'image Open Graph. Repli ordinateur : message
-  // copié, prêt à coller.
+  // « Envoyer le lien » : menu de partage du téléphone (SMS, WhatsApp,
+  // Messenger, mail…) avec un message déjà rédigé ; le lien part dans `url`
+  // (dans le texte aussi, iMessage et WhatsApp l'afficheraient deux fois).
+  // Sans menu de partage, ou s'il échoue (hors annulation) : lien copié.
   async function handleEnvoyerLien() {
     if (!shared) return;
     setStoryMessageAffiche(null);
-    const texte = messageLien(eventType, lienPublic);
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ text: texte });
+        await navigator.share({ title: eventName, text: messageSansLien(eventType), url: lienPublic });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
     try {
-      await navigator.clipboard.writeText(texte);
-      setStoryMessageAffiche(
-        `Message copié, prêt à coller dans un SMS, WhatsApp ou un mail : « ${texte} »`,
-      );
+      await navigator.clipboard.writeText(lienPublic);
+      setStoryMessageAffiche(`Lien copié : ${lienAffiche}`);
     } catch {
-      setStoryMessageAffiche(`Copiez ce message pour l'envoyer à vos proches : « ${texte} »`);
+      setStoryMessageAffiche(`Copiez ce lien pour l'envoyer à vos proches : ${lienAffiche}`);
     }
   }
 
@@ -393,6 +420,7 @@ export default function VisibiliteListe({
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async function handleCopy() {
     if (!shared) return;
     await navigator.clipboard.writeText(lienPublic);
@@ -429,36 +457,76 @@ export default function VisibiliteListe({
     setInvitees([]);
   }
 
+  const focusAnneau =
+    "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-jaune focus-visible:ring-offset-2";
+
+  const boutonStatut = (
+    <button
+      type="button"
+      onClick={handleToggle}
+      disabled={isPending}
+      className={`font-heading inline-flex items-center justify-center gap-2 rounded-2xl px-4.5 py-3 text-[15px] font-bold disabled:opacity-60 ${focusAnneau} ${
+        shared
+          ? "border-2 border-sauge-bordure bg-transparent text-brun-doux hover:bg-sauge-survol"
+          : "bg-orange-fonce text-creme hover:bg-orange-fonce-survol"
+      }`}
+    >
+      {isPending ? (
+        <KdovieSpinner className="h-4 w-4" variant={shared ? "light" : "dark"} />
+      ) : shared ? (
+        <IconeCadenas />
+      ) : null}
+      {shared
+        ? "Rendre la liste privée"
+        : dejaOuverte
+          ? "Partager à nouveau la liste"
+          : "Ouvrir ma liste aux invités"}
+    </button>
+  );
+
   return (
     <section
       ref={sectionRef}
-      className={`mb-7 flex flex-wrap items-center gap-6 rounded-[28px] p-6.5 ${
-        shared ? "bg-[#DCE7DA]" : "bg-[#F7E7D6]"
-      }`}
+      aria-labelledby="partage-titre"
+      className={`mb-7 rounded-[32px] p-5 sm:p-6.5 ${shared ? "bg-sauge-fond" : "bg-[#F7E7D6]"}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={qrUrl}
-        alt="QR code vers la liste"
-        width={132}
-        height={132}
-        className={`block flex-none rounded-[20px] bg-creme p-2 ${shared ? "" : "opacity-45"}`}
-      />
-      <div className="min-w-70 flex-1">
-        <div className="mb-1.5 flex items-center gap-2.5">
-          <span
-            className={`block h-3.5 w-3.5 flex-none rounded-[5px] ${shared ? "bg-sauge" : "bg-jaune"}`}
-          />
-          <span className="font-heading text-xl font-bold text-[#4A3529]">
-            {shared ? "Vos proches peuvent voir cette liste" : "Vous seul voyez cette liste"}
-          </span>
-        </div>
-        <p className="mb-3 max-w-115 text-[15px] leading-relaxed text-[#7A6354]">
-          {shared
-            ? "Toute personne à qui vous donnez le lien peut consulter les cadeaux et en réserver."
-            : "Personne d'autre que vous n'y a accès, même avec le lien. Ouvrez-la quand vous serez prêt à recevoir des réservations."}
-        </p>
-        {aliasEdition ? (
+      {/* Ligne du haut : statut à gauche, bouton de visibilité à droite (PC). */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className={`block h-3.5 w-3.5 flex-none rounded-[5px] ${shared ? "bg-sauge" : "bg-jaune"}`}
+            />
+            <h2 id="partage-titre" className="font-heading text-xl font-bold text-[#4A3529]">
+              {shared ? (
+                <>
+                  <span className="lg:hidden">Liste visible par vos proches</span>
+                  <span className="hidden lg:inline">Vos proches peuvent voir cette liste</span>
+                </>
+              ) : (
+                "Liste privée : vous seul la voyez"
+              )}
+            </h2>
+          </div>
+          <p className="max-w-130 text-[15px] leading-relaxed text-brun-doux">
+            {shared ? (
+              <>
+                <span className="lg:hidden">Avec le lien, on peut voir les cadeaux et en réserver.</span>
+                <span className="hidden lg:inline">
+                  Toute personne à qui vous donnez le lien peut consulter les cadeaux et en réserver.
+                </span>
+              </>
+            ) : (
+              "Personne d'autre que vous n'y a accès, même avec le lien. Partagez-la quand vous serez prêt à recevoir des réservations."
+            )}
+          </p>
+
+          {/* Lien court : visible et modifiable uniquement tant que la liste
+              n'a jamais été ouverte (voir CLAUDE.md > "Liens courts"). */}
+          {aliasModifiable && (
+            <div className="mt-3">
+              {aliasEdition ? (
           <div className="flex max-w-115 flex-col gap-2">
             <div className="flex items-center overflow-hidden rounded-2xl border-2 border-[#F2DFC9] bg-white focus-within:border-corail">
               <span className="flex-none pl-3.5 text-sm text-[#8A7263]">kdovie.com/kdo/</span>
@@ -538,124 +606,138 @@ export default function VisibiliteListe({
               </button>
             </div>
           </div>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span
-                className={`min-w-0 truncate text-sm ${shared ? "text-[#8A7263]" : "text-[#A08D7E]"}`}
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="min-w-0 truncate text-sm text-brun-doux">{lienAffiche}</span>
+                    <button
+                      type="button"
+                      onClick={ouvrirEditionAlias}
+                      aria-label="Modifier le lien court"
+                      className={`flex-none cursor-pointer rounded text-sm font-semibold text-orange-fonce underline ${focusAnneau}`}
+                    >
+                      Modifier
+                    </button>
+                  </div>
+                  {shortAlias && (
+                    <p className="mt-1 text-[13px] text-brun-doux">
+                      Vous pouvez encore le personnaliser : il deviendra définitif dès que votre
+                      liste sera partagée.
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* PC : bouton compact en haut à droite. Mobile : voir en bas. */}
+        <div className={`flex-none ${shared ? "hidden lg:block" : ""}`}>{boutonStatut}</div>
+      </div>
+
+      {erreur && <p className="mt-3 text-sm text-corail-dark">{erreur}</p>}
+      {publieConfirmation && shared && (
+        <p
+          role="status"
+          className="mt-3 inline-block rounded-full bg-white/70 px-4 py-2 text-[15px] font-semibold text-[#2F4A2C]"
+        >
+          Ta liste est en ligne ! Partage-la maintenant avec tes proches.
+        </p>
+      )}
+      {storyMessageAffiche && (
+        <p role="status" className="mt-3 max-w-130 text-[15px] leading-relaxed text-[#2F4A2C]">
+          {storyMessageAffiche}
+        </p>
+      )}
+
+      {shared && (
+        <>
+          {/* PC : 3 cartes de même taille. */}
+          <div className="mt-5 hidden grid-cols-3 gap-3.5 lg:grid">
+            {AFFICHER_INVITATION_EMAIL && (
+              <button
+                type="button"
+                onClick={() => setInviteOpen(true)}
+                className={`flex flex-col items-start gap-1.5 rounded-[22px] bg-orange-fonce p-5 text-left text-creme hover:bg-orange-fonce-survol ${focusAnneau}`}
               >
-                {lienAffiche}
+                <span aria-hidden="true" className="text-2xl">✉️</span>
+                <span className="font-heading text-[17px] font-bold">Inviter par e-mail</span>
+                <span className="text-[14px] leading-snug">
+                  Vos invités reçoivent un mail et sont prévenus des nouveautés.
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleEnvoyerLien}
+              className={`flex flex-col items-start gap-1.5 rounded-[22px] bg-jaune p-5 text-left text-jaune-texte hover:bg-[#EBAB2C] ${focusAnneau}`}
+            >
+              <span aria-hidden="true" className="text-2xl">💬</span>
+              <span className="font-heading text-[17px] font-bold">Envoyer le lien</span>
+              <span className="text-[14px] leading-snug">
+                SMS, WhatsApp, Messenger… avec un message déjà rédigé.
               </span>
-              {aliasModifiable && (
+            </button>
+            <button
+              type="button"
+              onClick={handleStory}
+              disabled={storyPending}
+              className={`flex flex-col items-start gap-1.5 rounded-[22px] border-2 border-jaune bg-white p-5 text-left text-[#4A3529] hover:bg-creme disabled:opacity-60 ${focusAnneau}`}
+            >
+              <span aria-hidden="true" className="flex h-8 items-center text-[#4A3529]">
+                {storyPending ? <KdovieSpinner className="h-6 w-6" /> : <IconeTelephonePartage />}
+              </span>
+              <span className="font-heading text-[17px] font-bold">Partager en story</span>
+              <span className="text-[14px] leading-snug">
+                Visuel prêt pour Instagram ou TikTok, lien copié en même temps.
+              </span>
+            </button>
+          </div>
+
+          {/* Mobile : action principale, puis 2 tuiles, puis la visibilité. */}
+          <div className="mt-4 flex flex-col gap-3 lg:hidden">
+            <div>
+              <button
+                type="button"
+                onClick={handleEnvoyerLien}
+                className={`font-heading inline-flex w-full items-center justify-center gap-2.5 rounded-[20px] bg-jaune px-5 py-4 text-[17px] font-bold text-jaune-texte hover:bg-[#EBAB2C] ${focusAnneau}`}
+              >
+                <IconePartage />
+                Envoyer le lien
+              </button>
+              <p className="mt-1.5 text-center text-[13px] leading-snug text-brun-doux">
+                SMS, WhatsApp, Messenger, mail… (menu du téléphone)
+              </p>
+            </div>
+            <div className={`grid gap-3 ${AFFICHER_INVITATION_EMAIL ? "grid-cols-2" : "grid-cols-1"}`}>
+              {AFFICHER_INVITATION_EMAIL && (
                 <button
                   type="button"
-                  onClick={ouvrirEditionAlias}
-                  aria-label="Modifier le lien court"
-                  className="flex-none cursor-pointer text-sm font-semibold text-[#C0512A] underline"
+                  onClick={() => setInviteOpen(true)}
+                  className={`font-heading flex flex-col items-center justify-center gap-1 rounded-[20px] bg-orange-fonce px-3 py-3.5 text-[15px] font-bold text-creme hover:bg-orange-fonce-survol ${focusAnneau}`}
                 >
-                  Modifier
+                  <span aria-hidden="true" className="text-xl">✉️</span>
+                  Inviter
                 </button>
               )}
               <button
                 type="button"
-                onClick={handleCopy}
-                disabled={!shared}
-                className={`flex-none text-sm font-semibold underline ${
-                  shared ? "cursor-pointer text-[#C0512A]" : "cursor-default text-[#A08D7E]"
-                }`}
+                onClick={handleStory}
+                disabled={storyPending}
+                className={`font-heading flex flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-jaune bg-white px-3 py-3 text-[15px] font-bold text-[#4A3529] hover:bg-creme disabled:opacity-60 ${focusAnneau}`}
               >
-                {shared ? (copie ? "Lien copié !" : "Copier le lien") : "Lien inactif"}
+                <span aria-hidden="true" className="flex h-7 items-center">
+                  {storyPending ? <KdovieSpinner className="h-5 w-5" /> : <IconeTelephonePartage />}
+                </span>
+                Story
               </button>
             </div>
-            {shortAlias && aliasModifiable && (
-              <p className="mt-1 text-[13px] text-[#8A7263]">
-                Vous pouvez encore le personnaliser : il deviendra définitif dès que votre liste
-                sera ouverte.
-              </p>
-            )}
-          </>
-        )}
-        {erreur && <p className="mt-2.5 text-sm text-corail-dark">{erreur}</p>}
-        {publieConfirmation && shared && (
-          <p
-            role="status"
-            className="mt-3 inline-block rounded-full bg-white/70 px-4 py-2 text-[15px] font-semibold text-[#2F4A2C]"
-          >
-            Ta liste est en ligne ! Partage-la maintenant avec tes proches.
-          </p>
-        )}
-        {storyMessageAffiche && (
-          <p role="status" className="mt-3 max-w-115 text-[15px] leading-relaxed text-[#2F4A2C]">
-            {storyMessageAffiche}
-          </p>
-        )}
-      </div>
-
-      <div className="flex min-w-58 flex-col items-stretch gap-2.5">
-        {AFFICHER_INVITATION_EMAIL && shared && (
-          <button
-            type="button"
-            onClick={() => setInviteOpen(true)}
-            className="font-heading inline-flex items-center justify-center gap-2.5 rounded-[20px] bg-corail px-6 py-4.5 text-[17px] font-bold text-creme hover:bg-[#D45F37]"
-          >
-            <span className="text-lg">✉️</span>Envoyer une invitation
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={handleEnvoyerLien}
-          disabled={!shared}
-          title={shared ? undefined : "Ouvrez d'abord votre liste aux invités"}
-          className={`font-heading inline-flex items-center justify-center gap-2.5 rounded-[20px] px-6 py-4 text-[17px] font-bold ${
-            shared
-              ? "cursor-pointer bg-jaune text-[#6B4A0F] hover:bg-[#EBAB2C]"
-              : "cursor-default bg-[#F2DFC9] text-[#A08D7E]"
-          }`}
-        >
-          <span className="text-lg" aria-hidden="true">💬</span>
-          Envoyer le lien
-        </button>
-        {shared && (
-          <p className="-mt-1 max-w-72 self-center px-2 text-center text-[13px] leading-snug text-[#7A6354]">
-            Par SMS, WhatsApp, Messenger ou mail, avec un message déjà rédigé.
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={handleStory}
-          disabled={!shared || storyPending}
-          title={shared ? undefined : "Ouvrez d'abord votre liste aux invités"}
-          className={`font-heading inline-flex items-center justify-center gap-2.5 rounded-[20px] border-2 px-6 py-3.5 text-[17px] font-bold ${
-            shared
-              ? "cursor-pointer border-jaune bg-white text-[#6B4A0F] hover:bg-[#FDF2DA] disabled:opacity-60"
-              : "cursor-default border-[#F2DFC9] bg-[#F2DFC9] text-[#A08D7E]"
-          }`}
-        >
-          {storyPending ? <KdovieSpinner className="h-5 w-5" /> : <IconeTelephonePartage />}
-          Partager en story
-        </button>
-        {shared && (
-          <p className="-mt-1 max-w-72 self-center px-2 text-center text-[13px] leading-snug text-[#7A6354]">
-            Sur Instagram ou TikTok, avec un visuel. Le lien est copié en même temps, prêt à
-            coller.
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={handleToggle}
-          disabled={isPending}
-          className={`font-heading inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-5 py-3.5 text-[15px] font-bold disabled:opacity-60 ${
-            shared
-              ? "bg-creme text-[#5C4436] hover:bg-white"
-              : "rounded-[20px] bg-corail px-6 py-4.5 text-[17px] text-creme hover:bg-[#D45F37]"
-          }`}
-        >
-          {isPending && (
-            <KdovieSpinner className="h-4 w-4" variant={shared ? "light" : "dark"} />
-          )}
-          {!isPending && (shared ? "Fermer la liste" : "Ouvrir ma liste aux invités")}
-        </button>
-      </div>
+            <div className="mt-1 border-t border-sauge-filet pt-4 [&>button]:w-full">
+              {boutonStatut}
+            </div>
+          </div>
+        </>
+      )}
 
       {rappelOpen && !shared && (
         <div

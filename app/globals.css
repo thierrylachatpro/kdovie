@@ -11,6 +11,17 @@
   --color-sauge: #8BA888;
   --color-sauge-dark: #173404;
   --color-gris: #888780;
+
+  /* Bloc « Partager la liste » (28 novembre 2026) : nuances accessibles
+     (contraste ≥ 4,5:1), voir CLAUDE.md > "Refonte du bloc Partager la liste". */
+  --color-orange-fonce: #B34A25;
+  --color-orange-fonce-survol: #9C3F1F;
+  --color-jaune-texte: #4A2F08;
+  --color-brun-doux: #6B5446;
+  --color-sauge-fond: #DFE7DA;
+  --color-sauge-bordure: #B9C7B5;
+  --color-sauge-survol: #D2DDCD;
+  --color-sauge-filet: #C3D0BF;
 }
 
 @theme inline {
@@ -23,6 +34,14 @@
   --color-sauge: var(--color-sauge);
   --color-sauge-dark: var(--color-sauge-dark);
   --color-gris: var(--color-gris);
+  --color-orange-fonce: var(--color-orange-fonce);
+  --color-orange-fonce-survol: var(--color-orange-fonce-survol);
+  --color-jaune-texte: var(--color-jaune-texte);
+  --color-brun-doux: var(--color-brun-doux);
+  --color-sauge-fond: var(--color-sauge-fond);
+  --color-sauge-bordure: var(--color-sauge-bordure);
+  --color-sauge-survol: var(--color-sauge-survol);
+  --color-sauge-filet: var(--color-sauge-filet);
   --font-heading: var(--font-quicksand);
   --font-sans: var(--font-work-sans);
 }
