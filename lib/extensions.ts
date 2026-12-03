@@ -13,7 +13,7 @@ export type StoreNavigateur = {
 };
 
 export const STORES_EXTENSION: StoreNavigateur[] = [
-  { id: "chrome", nom: "Chrome", url: null },
+  { id: "chrome", nom: "Chrome", url: "https://chromewebstore.google.com/detail/emjbmemenhebfhnkofooicangehenoem" },
   { id: "edge", nom: "Edge", url: null },
   { id: "firefox", nom: "Firefox", url: null },
   { id: "safari", nom: "Safari", url: null },
@@ -27,3 +27,8 @@ export const STORES_EXTENSION: StoreNavigateur[] = [
 // page d'accueil garde par ailleurs une section `#extension` identique pour
 // les visiteurs anonymes.
 export const CHEMIN_EXTENSION = "/extension";
+
+// Fiche Chrome Web Store, publiée le 3 décembre 2026 (« Kdovie — Ajouter un
+// cadeau à une liste »). `null` si jamais retirée de STORES_EXTENSION.
+export const URL_EXTENSION_CHROME =
+  STORES_EXTENSION.find((store) => store.id === "chrome")?.url ?? null;

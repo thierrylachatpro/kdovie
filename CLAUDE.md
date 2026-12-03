@@ -3121,6 +3121,16 @@ pour une première soumission, rien à faire côté Kdovie en attendant sauf ré
 une clarification. Penser à révoquer/changer le mot de passe de la boîte mail jetable une fois la
 revue terminée.
 
+**Extension publiée sur le Chrome Web Store (3 décembre 2026)** : fiche « Kdovie — Ajouter un cadeau
+à une liste », `https://chromewebstore.google.com/detail/emjbmemenhebfhnkofooicangehenoem`.
+Renseignée dans `lib/extensions.ts` (`STORES_EXTENSION`, + `URL_EXTENSION_CHROME`) : la page
+`/extension` et la section d'accueil affichent « Ajouter à Chrome » (Edge/Firefox/Safari toujours
+« Bientôt »), mention passée à « Disponible sur le Chrome Web Store, pour ordinateur ». Nouvel encart
+à droite du bloc « Ajouter un cadeau » (`AjouterArticleForm`, page de gestion d'une liste) : logo,
+« Plus rapide : l'extension Chrome », bouton « Ajouter à Chrome » (lien direct vers la fiche) et
+« En savoir plus » (`/extension`). Affiché à partir de `lg` seulement (une extension ne s'installe
+pas sur mobile).
+
 ### Extension pour Microsoft Edge (greenlightée le 6 septembre 2026)
 
 Edge tourne sur Chromium et supporte Manifest V3 nativement — **aucun portage de code

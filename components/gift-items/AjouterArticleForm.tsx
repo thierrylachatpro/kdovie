@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import { scrapeArticleUrl } from "@/app/compte/evenements/[slug]/scrape-action";
 import { createGiftItem } from "@/app/compte/evenements/[slug]/gift-item-actions";
 import KdovieSpinner from "@/components/ui/KdovieSpinner";
-import { CHEMIN_EXTENSION } from "@/lib/extensions";
+import { CHEMIN_EXTENSION, URL_EXTENSION_CHROME } from "@/lib/extensions";
 
 // useFormStatus doit être appelé depuis un descendant du <form>, pas depuis
 // le composant qui le rend — d'où ce bouton séparé. Sans lui, le clic sur
@@ -95,6 +95,10 @@ export default function AjouterArticleForm({
         </div>
       )}
 
+      {/* Formulaire à gauche ; encart de l'extension à droite, sur ordinateur
+          uniquement (une extension Chrome ne s'installe pas sur mobile). */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="min-w-0">
       <h2 className="font-heading mb-4.5 text-[22px] font-bold text-[#4A3529]">
         Ajouter un cadeau
       </h2>
@@ -238,6 +242,52 @@ export default function AjouterArticleForm({
           </>
         )}
       </form>
+      </div>
+
+      <aside
+        aria-labelledby="encart-extension-titre"
+        className="hidden self-start rounded-[22px] bg-[#FDF2DA] p-5 lg:block"
+      >
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-[14px] bg-white">
+          <svg viewBox="0 0 56 56" fill="none" aria-hidden="true" className="h-7 w-7">
+            <rect x="10" y="24" width="36" height="22" rx="2" fill="#E8734A" />
+            <rect x="7" y="16" width="42" height="10" rx="2" fill="#F5B942" />
+            <rect x="25" y="16" width="6" height="30" fill="#FFF8F0" />
+            <path d="M28 16C28 16 20 16 17 12C15 9.5 17 6 20 6C24 6 28 12 28 16Z" fill="#8BA888" />
+            <path d="M28 16C28 16 36 16 39 12C41 9.5 39 6 36 6C32 6 28 12 28 16Z" fill="#8BA888" />
+          </svg>
+        </div>
+        <h3
+          id="encart-extension-titre"
+          className="font-heading mb-1.5 text-[17px] font-bold text-[#4A3529]"
+        >
+          Plus rapide : l&apos;extension Chrome
+        </h3>
+        <p className="mb-4 text-[14px] leading-relaxed text-[#6B5446]">
+          Depuis la page du produit, un clic sur l&apos;icône Kdovie et le cadeau
+          s&apos;ajoute à votre liste. Même sur les sites qui bloquent la récupération
+          par lien.
+        </p>
+        {URL_EXTENSION_CHROME && (
+          <a
+            href={URL_EXTENSION_CHROME}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-heading mb-2.5 flex w-full items-center justify-center rounded-2xl bg-orange-fonce px-4 py-3 text-[15px] font-bold text-creme hover:bg-orange-fonce-survol focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-jaune focus-visible:ring-offset-2"
+          >
+            Ajouter à Chrome
+          </a>
+        )}
+        <a
+          href={CHEMIN_EXTENSION}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block text-center text-[14px] font-semibold text-[#B34A25] underline decoration-2 underline-offset-2 hover:text-[#9C3F1F]"
+        >
+          En savoir plus
+        </a>
+      </aside>
+      </div>
     </section>
   );
 }

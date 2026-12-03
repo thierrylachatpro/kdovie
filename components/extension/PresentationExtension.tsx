@@ -70,8 +70,8 @@ export default function PresentationExtension() {
             ))}
           </div>
           <p className="mt-4 text-sm text-[#8A7263]">
-            En cours de validation sur le Chrome Web Store. Edge, Firefox et
-            Safari suivront.
+            Disponible sur le Chrome Web Store, pour ordinateur. Edge, Firefox
+            et Safari suivront.
           </p>
         </div>
 
