@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { scrapeArticleUrl } from "@/app/compte/evenements/[slug]/scrape-action";
 import { createGiftItem } from "@/app/compte/evenements/[slug]/gift-item-actions";
 import KdovieSpinner from "@/components/ui/KdovieSpinner";
 import { CHEMIN_EXTENSION, URL_EXTENSION_CHROME } from "@/lib/extensions";
+import { estGoogleChrome } from "@/lib/navigateur";
+
+// Le navigateur ne change pas en cours de visite : abonnement vide.
+const sAbonnerAuNavigateur = () => () => {};
 
 // useFormStatus doit être appelé depuis un descendant du <form>, pas depuis
 // le composant qui le rend — d'où ce bouton séparé. Sans lui, le clic sur
@@ -33,6 +37,9 @@ export default function AjouterArticleForm({
   eventId: string;
   slug: string;
 }) {
+  // Encart de l'extension : seulement sur Google Chrome. Faux pendant le rendu
+  // serveur, calculé après hydratation (pas de décalage serveur/client).
+  const surChrome = useSyncExternalStore(sAbonnerAuNavigateur, estGoogleChrome, () => false);
   const [tab, setTab] = useState<"lien" | "manuel">("lien");
   const [linkRevealed, setLinkRevealed] = useState(false);
   const [url, setUrl] = useState("");
@@ -97,7 +104,9 @@ export default function AjouterArticleForm({
 
       {/* Formulaire à gauche ; encart de l'extension à droite, sur ordinateur
           uniquement (une extension Chrome ne s'installe pas sur mobile). */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div
+        className={`grid gap-8 ${surChrome && URL_EXTENSION_CHROME ? "lg:grid-cols-[minmax(0,1fr)_17rem]" : ""}`}
+      >
       <div className="min-w-0">
       <h2 className="font-heading mb-4.5 text-[22px] font-bold text-[#4A3529]">
         Ajouter un cadeau
@@ -244,6 +253,7 @@ export default function AjouterArticleForm({
       </form>
       </div>
 
+      {surChrome && URL_EXTENSION_CHROME && (
       <aside
         aria-labelledby="encart-extension-titre"
         className="hidden self-start rounded-[22px] bg-[#FDF2DA] p-5 lg:block"
@@ -287,6 +297,7 @@ export default function AjouterArticleForm({
           En savoir plus
         </a>
       </aside>
+      )}
       </div>
     </section>
   );

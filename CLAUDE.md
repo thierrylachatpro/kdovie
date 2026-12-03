@@ -3129,7 +3129,10 @@ Renseignée dans `lib/extensions.ts` (`STORES_EXTENSION`, + `URL_EXTENSION_CHROM
 à droite du bloc « Ajouter un cadeau » (`AjouterArticleForm`, page de gestion d'une liste) : logo,
 « Plus rapide : l'extension Chrome », bouton « Ajouter à Chrome » (lien direct vers la fiche) et
 « En savoir plus » (`/extension`). Affiché à partir de `lg` seulement (une extension ne s'installe
-pas sur mobile).
+pas sur mobile). **Depuis le 3 décembre 2026, uniquement sur Google Chrome** (décision utilisateur) :
+`estGoogleChrome` (`lib/navigateur.ts`, `navigator.userAgentData.brands` avec repli sur le user agent,
+exclut Edge, Opera, Brave, Samsung Internet, Vivaldi), lu via `useSyncExternalStore` (faux au rendu
+serveur, pas de décalage d'hydratation). Ailleurs, le formulaire reprend toute la largeur.
 
 ### Extension pour Microsoft Edge (greenlightée le 6 septembre 2026)
 
