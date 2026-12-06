@@ -3,6 +3,7 @@
 import { parseArticleMetadata, shortenTitle, type ScrapedArticle } from "@/lib/scrape-article";
 import { fetchAmazonProductViaBrightData } from "@/lib/scrape-amazon-brightdata";
 import { hostnameFromUrl } from "@/lib/url";
+import { normalizeProductUrl } from "@/lib/amazon-short-link";
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -132,7 +133,9 @@ async function fetchDirect(parsedUrl: URL): Promise<string | null> {
 export async function scrapeArticleUrl(url: string): Promise<ScrapedArticle> {
   let parsedUrl: URL;
   try {
-    parsedUrl = new URL(url);
+    // Lien court Amazon (amzn.eu…) résolu d'abord, pour passer par Bright
+    // Data comme une page amazon.fr classique.
+    parsedUrl = new URL(await normalizeProductUrl(url.trim()));
   } catch {
     return EMPTY_RESULT;
   }

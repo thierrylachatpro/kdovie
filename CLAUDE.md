@@ -476,6 +476,17 @@ Périmètre de lancement tranché avec l'utilisateur : **Amazon Associates uniqu
 
 **Hors périmètre pour cette tâche** : Awin (Fnac et les autres enseignes du programme), toute autre place Amazon que `.fr`, une éventuelle interface d'administration pour gérer plusieurs programmes/identifiants — pas à anticiper maintenant, la fonction pure/config le permettra sans réécriture profonde le moment venu.
 
+### Liens courts Amazon (6 décembre 2026)
+
+Un lien de partage Amazon (`amzn.eu/d/…`, `amzn.to/…`, `a.co/…`) n'était pas reconnu par
+`getAffiliateLink` (domaine ≠ `amazon.fr`) : aucune commission, et pas de Bright Data au scraping.
+`lib/amazon-short-link.ts` (`normalizeProductUrl`) suit la redirection côté serveur et renvoie
+`https://www.amazon.fr/dp/{ASIN}` (sans les paramètres de partage). Appelé dans `createGiftItemCore`
+(formulaire du site et extension : c'est l'adresse résolue qui est stockée en `source_url`) et en tête
+de `scrapeArticleUrl`. Échec de résolution → lien d'origine conservé, jamais de blocage de l'ajout.
+Rattrapage : `scripts/resoudre-liens-courts-amazon.ts` (simulation par défaut, `--confirm`), lancé en
+prod le 6 décembre 2026 : 1 cadeau corrigé, 0 restant.
+
 ## Pages légales : mentions légales, CGU, CGV (18 août 2026)
 
 Déclenché par l'obligation Amazon Partenaires de mentionner "En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises" sur le site — mention distincte de celle déjà en place à côté de chaque lien affilié (`ListePubliqueClient.tsx`), qui elle reste où elle est (exigence de visibilité au moment du clic, ne peut pas être déplacée sur une page à part).

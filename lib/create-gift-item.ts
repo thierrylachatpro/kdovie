@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/server";
+import { normalizeProductUrl } from "@/lib/amazon-short-link";
 
 // Cœur partagé de la création d'un cadeau — factorisé pour être appelé à la
 // fois par la Server Action historique (`createGiftItem`, formulaire "Ajouter
@@ -44,13 +45,17 @@ export async function createGiftItemCore(
     .maybeSingle();
   const position = premier ? premier.position - 1 : 0;
 
+  // Lien court Amazon (amzn.eu, amzn.to, a.co) → adresse produit amazon.fr,
+  // pour que le lien partenaire s'applique à l'affichage.
+  const sourceUrl = input.sourceUrl ? await normalizeProductUrl(input.sourceUrl) : null;
+
   const { data, error } = await supabase
     .from("gift_items")
     .insert({
       event_id: input.eventId,
       title,
       original_title: input.originalTitle ?? null,
-      source_url: input.sourceUrl ?? null,
+      source_url: sourceUrl,
       image_url: input.imageUrl ?? null,
       description: input.description ?? null,
       price_cents: input.priceCents ?? null,
