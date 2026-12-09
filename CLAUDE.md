@@ -476,6 +476,18 @@ Périmètre de lancement tranché avec l'utilisateur : **Amazon Associates uniqu
 
 **Hors périmètre pour cette tâche** : Awin (Fnac et les autres enseignes du programme), toute autre place Amazon que `.fr`, une éventuelle interface d'administration pour gérer plusieurs programmes/identifiants — pas à anticiper maintenant, la fonction pure/config le permettra sans réécriture profonde le moment venu.
 
+### Compte Partenaires Amazon refusé — `noreferrer` retiré (9 décembre 2026)
+
+Amazon a bloqué le compte `prowebia-21` : « aucun ID de suivi […] nous n'avons pas été en mesure de
+déterminer la source du trafic ». Vérifié sur une liste en prod : tous les liens cliquables portent
+bien `tag=prowebia-21`. Cause probable : `rel="sponsored noopener noreferrer"` sur les liens
+affiliés, qui supprime l'en-tête `Referer` (Amazon ne voit pas que le clic vient de kdovie.com).
+Corrigé : `rel="sponsored noopener"` sur les liens affiliés (`TitreArticle`, « Aller l'acheter »),
+`noreferrer` conservé sur les liens non affiliés. Avec `Referrer-Policy:
+strict-origin-when-cross-origin` (en-têtes de sécurité), Amazon reçoit `https://kdovie.com/`.
+Reste à faire par l'utilisateur : contestation (« Appel de compte rejeté ») ou nouvelle demande,
+en donnant l'URL d'une liste publique avec des liens Amazon (la page d'accueil n'en contient aucun).
+
 ### Liens courts Amazon (6 décembre 2026)
 
 Un lien de partage Amazon (`amzn.eu/d/…`, `amzn.to/…`, `a.co/…`) n'était pas reconnu par

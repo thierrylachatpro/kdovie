@@ -685,7 +685,7 @@ function ReservationModal({
                   <a
                     href={lienAchat}
                     target="_blank"
-                    rel={achatAffilie ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                    rel={achatAffilie ? "sponsored noopener" : "noopener noreferrer"}
                     className="font-heading rounded-2xl bg-corail px-6.5 py-4 text-base font-bold text-creme hover:bg-[#D45F37]"
                   >
                     Aller l&apos;acheter
